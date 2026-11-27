@@ -2,7 +2,7 @@
 
 # BLAST: Bounded-Latency Attribution of Streaming Time-Series Anomalies
 
-**Reference implementation and reproducibility companion for the ICASSP 2027 submission**
+**Reference implementation for causal streaming anomaly-score attribution**
 
 Hammad Ali Haider¹ · Panpan Zheng¹  
 ¹ Xinjiang University
@@ -11,7 +11,6 @@ Hammad Ali Haider¹ · Panpan Zheng¹
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB.svg)](https://www.python.org/)
 [![Version](https://img.shields.io/badge/version-v1.0.2-2ea44f.svg)](#release-status)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![ICASSP 2027](https://img.shields.io/badge/ICASSP-2027%20Submission-6A5ACD.svg)](#citation)
 
 [**Overview**](#overview) · [**Method**](#method) · [**Results**](#main-results) · [**Reproduce**](#reproduce-the-paper) · [**Data**](#data) · [**Protocol**](docs/PROTOCOL.md) · [**Result ledger**](docs/RESULTS.md) · [**Citation**](#citation)
 
@@ -41,7 +40,7 @@ $$
 
 ## Method
 
-The submitted study uses a fixed causal trailing sample-standard-deviation score with `W=256`. For M70, each channel is normalized using statistics fitted only on its filename-defined training prefix, the trailing statistic is computed per channel, and channel scores are averaged.
+The documented study uses a fixed causal trailing sample-standard-deviation score with `W=256`. For M70, each channel is normalized using statistics fitted only on its filename-defined training prefix, the trailing statistic is computed per channel, and channel scores are averaged.
 
 <p align="center">
   <img src="assets/paper/figure1_attribution.svg" width="760" alt="Endpoint assignment versus BLAST attribution">
@@ -101,6 +100,10 @@ The selected delay is therefore the **smallest qualifying low-latency operating 
 
 The M70 AUROC increase is reported explicitly as **not statistically significant** at the conventional 0.05 level. Full-precision values and the common-support boundary check are in [`docs/RESULTS.md`](docs/RESULTS.md).
 
+## Contribution and evidence
+
+This repository contains the authors' implementation, frozen cohort manifests, protocol documentation, a numerical ledger, and lightweight verification utilities. Public benchmark data must be acquired separately. The tables below report the repository ledger; validating that ledger and rerunning the benchmark are separate checks. Neither a passing artifact verifier nor the presence of a result table establishes independent replication.
+
 ## Installation
 
 ```bash
@@ -127,6 +130,8 @@ pandas          3.0.3
 scikit-learn    1.9.0
 vus             0.0.6
 ```
+
+For byte-level checksum checks on Windows, clone with `git -c core.autocrlf=false clone https://github.com/hammadhaideer/BLAST-TSAD.git`. Automatic line-ending conversion can change checked asset bytes. Do not regenerate frozen hashes to hide a mismatch.
 
 ## Quick verification
 
@@ -255,12 +260,12 @@ The current public implementation is **v1.0.2**. This patch clarifies that M70 i
 
 ## Citation
 
-This repository accompanies the **ICASSP 2027 submission**. Until proceedings metadata are available, use [`CITATION.cff`](CITATION.cff):
+For software citation metadata, see [`CITATION.cff`](CITATION.cff). This repository is a software artifact; the citation below does not assert publication acceptance:
 
 ```text
 Hammad Ali Haider and Panpan Zheng,
 "BLAST: Bounded-Latency Attribution of Streaming Time-Series Anomalies,"
-submitted to ICASSP 2027, 2026.
+software repository, 2026.
 ```
 
 ## License
