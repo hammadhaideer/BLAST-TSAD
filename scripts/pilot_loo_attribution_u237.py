@@ -25,12 +25,14 @@ from blast.provenance import TSB_AD_U_SHA256, U237_COHORT_SHA256, require_sha256
 WINDOW = 256
 COMMON_START = 767
 BLAST_DELAY = 32
-CENTER_DELAY = 127
+CENTER_DELAYS = (127, 128)
+MAX_DELAY = max(CENTER_DELAYS)
 METHODS = (
     "endpoint_d0",
     "blast_fixed_d32",
     "future_mean_d32",
     "center_assignment_d127",
+    "center_assignment_d128",
     "loo_variance_d32",
 )
 
@@ -93,12 +95,12 @@ def main() -> None:
             labels = read_labels(archive, "TSB-AD-U", name)
             if len(labels) != len(values):
                 raise RuntimeError(f"{name}: feature/label length mismatch")
-            if len(values) <= COMMON_START + CENTER_DELAY:
+            if len(values) <= COMMON_START + MAX_DELAY:
                 raise RuntimeError(f"{name}: series too short for common support")
 
-            # Every method is evaluated on the same support, including the
-            # 127-sample center-assignment comparison.
-            stop = len(values) - CENTER_DELAY
+            # All methods share support through the last valid d=128 center
+            # assignment. W=256 has two equally central integer positions.
+            stop = len(values) - MAX_DELAY
             y = labels[COMMON_START:stop]
             score_arrays = {
                 "endpoint_d0": endpoint[COMMON_START:stop],
@@ -107,7 +109,10 @@ def main() -> None:
                 ],
                 "future_mean_d32": future_mean[COMMON_START:stop],
                 "center_assignment_d127": endpoint[
-                    COMMON_START + CENTER_DELAY : stop + CENTER_DELAY
+                    COMMON_START + CENTER_DELAYS[0] : stop + CENTER_DELAYS[0]
+                ],
+                "center_assignment_d128": endpoint[
+                    COMMON_START + CENTER_DELAYS[1] : stop + CENTER_DELAYS[1]
                 ],
                 "loo_variance_d32": loo[COMMON_START:stop],
             }
@@ -131,8 +136,9 @@ def main() -> None:
         "series": len(cohort),
         "window": WINDOW,
         "common_start_zero_based": COMMON_START,
-        "common_end_exclusive_rule": f"length - {CENTER_DELAY}",
-        "common_support_max_delay": CENTER_DELAY,
+        "common_end_exclusive_rule": f"length - {MAX_DELAY}",
+        "common_support_max_delay": MAX_DELAY,
+        "center_assignment_integer_delays": list(CENTER_DELAYS),
         "loo_delay": BLAST_DELAY,
         "metric": "official VUS-PR (pinned repository implementation)",
         "provenance": {
