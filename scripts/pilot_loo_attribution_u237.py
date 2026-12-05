@@ -40,7 +40,12 @@ def future_mean_scores(endpoint: np.ndarray, delay: int) -> np.ndarray:
     q = np.asarray(endpoint, dtype=np.float64).reshape(-1)
     if delay < 0 or delay >= len(q):
         raise ValueError("invalid delay")
-    cumulative = np.concatenate(([0.0], np.cumsum(q, dtype=np.float64)))
+    # Endpoint scores have a warm-up NaN prefix. Those entries are outside
+    # the evaluation support, but must be replaced before cumulative sums.
+    q_finite = np.where(np.isfinite(q), q, 0.0)
+    cumulative = np.concatenate(
+        ([0.0], np.cumsum(q_finite, dtype=np.float64))
+    )
     out = np.full(len(q), np.nan, dtype=np.float64)
     t = np.arange(0, len(q) - delay, dtype=np.int64)
     out[t] = (
