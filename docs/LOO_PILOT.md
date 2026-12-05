@@ -74,7 +74,7 @@ The runner verifies the frozen U237 data and cohort hashes and compares, on iden
 
 W=256 is even, so the two central integer timestamp conventions are 127 and 128 samples before the endpoint. Both are included rather than silently choosing one. All methods are evaluated after truncating the last 128 positions, so they share the same temporal support.
 
-The future-mean control is essential: otherwise an apparent gain could come from smoothing rather than point attribution.
+The future-mean control is essential: otherwise an apparent gain could come from smoothing rather than point attribution. The JSON output includes per-series VUS-PR, macro gains, paired statistics against endpoint assignment, and pairwise LOO comparisons against fixed BLAST, future smoothing, and both center conventions.
 
 Use the same W=256 endpoint stream, labels, VUS-PR implementation, and per-series paired analysis. The primary comparison uses official VUS-PR. Report AP and AUROC as secondary metrics in a later extension, and record CPU time and peak memory if the candidate survives this first screen.
 
@@ -86,7 +86,8 @@ Stop if any of the following occurs:
 
 - the exact deletion identity or zero-sum property fails;
 - the method's timestamp score changes when observations after its declared release time are modified;
-- the LOO method does not beat the simple future-mean control on the frozen exploratory comparison;
+- the LOO method fails to improve over both the frozen fixed-delay BLAST score and the simple future-mean control;
+- the LOO method does not show a consistent paired advantage over the two center-assignment conventions;
 - the gain is confined to one anomaly family or disappears under common support;
 - the method's compute or numerical behavior is not acceptable.
 
