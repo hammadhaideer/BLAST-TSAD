@@ -158,6 +158,17 @@ def main() -> None:
         if method != "endpoint_d0":
             row["gain_vs_endpoint_d0"] = float(values.mean() - baseline.mean())
             row["paired_vs_endpoint_d0"] = paired_summary(values, baseline)
+        if method == "loo_variance_d32":
+            for control in (
+                "blast_fixed_d32",
+                "future_mean_d32",
+                "center_assignment_d127",
+                "center_assignment_d128",
+            ):
+                control_values = np.asarray(per_method[control], dtype=np.float64)
+                row[f"paired_vs_{control}"] = paired_summary(
+                    values, control_values
+                )
         method_results[method] = row
 
     summary["methods"] = method_results
