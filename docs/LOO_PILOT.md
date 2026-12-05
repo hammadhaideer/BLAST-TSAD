@@ -57,17 +57,26 @@ The computation uses rolling sums and sums of squares plus B+1 vectorized passes
 
 ## 3. Mandatory controls
 
-The U237 exploratory pilot should compare, on identical temporal support:
+Run the CPU pilot from the repository root:
+
+\`\`\`bash
+python scripts/pilot_loo_attribution_u237.py
+\`\`\`
+
+The runner verifies the frozen U237 data and cohort hashes and compares, on identical temporal support:
 
 1. endpoint assignment q_t (d=0);
 2. frozen BLAST shift q_{t+32};
-3. simple future smoothing (1/33) sum from delta=0 to 32 of q_{t+delta};
+3. simple future smoothing, the mean of q_t through q_{t+32};
 4. center assignment q_{t+127};
-5. bounded-latency LOO variance attribution A_32(t).
+5. center assignment q_{t+128};
+6. bounded-latency LOO variance attribution A_32(t).
+
+W=256 is even, so the two central integer timestamp conventions are 127 and 128 samples before the endpoint. Both are included rather than silently choosing one. All methods are evaluated after truncating the last 128 positions, so they share the same temporal support.
 
 The future-mean control is essential: otherwise an apparent gain could come from smoothing rather than point attribution.
 
-Use the same W=256 endpoint stream, labels, VUS-PR implementation, and per-series paired analysis. The primary comparison must use identical support for every method. Report AP and AUROC as secondary metrics, and record CPU time and peak memory.
+Use the same W=256 endpoint stream, labels, VUS-PR implementation, and per-series paired analysis. The primary comparison uses official VUS-PR. Report AP and AUROC as secondary metrics in a later extension, and record CPU time and peak memory if the candidate survives this first screen.
 
 ## 4. Interpretation and stop conditions
 
