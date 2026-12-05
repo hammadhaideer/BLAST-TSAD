@@ -92,18 +92,19 @@ Stop if any of the following occurs:
 
 Even if it passes, the next stage requires a genuinely unexposed external cohort and a fresh literature check against RPE, TimeInf, anomaly-score Shapley methods, and online event-attribution methods. No claim of novelty or generalization follows from the U237 pilot.
 
-## 5. Closest literature already identified
+## 5. Closest literature and the novelty boundary
 
-- **RPE (Rahmani, Deoras, and Callot, 2022):** online univariate window-based anomaly extraction that identifies anomalous timestamps and is designed to tolerate multiple anomalies inside a window. This is the closest detector-level overlap and must be reproduced or compared before claiming a contribution.
+- **RPE (Rahmani, Deoras, and Callot, 2022):** this is the closest detector-level overlap. RPE already performs online, timestamp-level anomaly extraction from univariate sliding windows and is explicitly designed to tolerate multiple anomalous observations in a window. It learns a low-rank background subspace from a training history, then uses a robust projection to estimate the current point's residual. The paper states that the current timestamp can be assessed from past observations without an attribution delay. Consequently, this branch must not claim to be the first method for timestamp-level localization, online point extraction, or robustness to contaminated windows. The narrower question here is whether exact leave-one-out effects of a fixed rolling-variance score add useful attribution under an explicit per-timestamp release budget.
 - **TimeInf (Zhang et al., ICLR 2025):** influence-based contribution estimates for individual time points in forecasting models while preserving temporal structure. Its target is model-prediction/data contribution, rather than the fixed rolling-variance score used here.
-- **On Anomaly Interpretation via Shapley Values (Takeishi and Kawahara, 2020):** Shapley-based interpretation of anomaly scores, mainly feature attribution.
+- **On Anomaly Interpretation via Shapley Values (Takeishi and Kawahara, 2020; later TMLR version titled A Characteristic Function for Shapley-Value-Based Attribution of Anomaly Scores):** Shapley-based interpretation of anomaly scores, mainly feature attribution. This rules out presenting generic anomaly-score attribution as new.
 - **Incremental Delta-Shapley (2026):** incremental predicate-level Shapley attribution for sliding-window aggregates including variance. This makes generic incremental sliding-window Shapley an unsafe novelty claim.
+- **DAMP / Matrix Profile XXIV (Lu et al., KDD 2022):** a streaming subsequence-discord detector with explicit lookahead considerations. It is a useful streaming context baseline, but its detection target differs from timestamp attribution of the fixed rolling-variance stream.
 
 References and links:
 
 - RPE: https://arxiv.org/abs/2205.15548
 - TimeInf: https://openreview.net/pdf?id=Vz0CWFMPUe
-- On Anomaly Interpretation via Shapley Values: https://arxiv.org/abs/2002.04456
+- On Anomaly Interpretation via Shapley Values: https://arxiv.org/abs/2004.04464
 - DAMP / Matrix Profile XXIV: https://doi.org/10.1145/3534678.3539271
 
 **Decision rule:** this branch is a falsification-oriented pilot, not a replacement for the submitted paper. Keep main and the frozen ICASSP 2027 protocol untouched.
